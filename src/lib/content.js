@@ -18,11 +18,13 @@ import focusscroll from "../content/other/focusscroll/meta.js";
 import tvapp from "../content/other/tvmatchalert/meta.js";
 import tvbackend from "../content/other/tvmatchalert-backend/meta.js";
 import yoohoo from "../content/other/yoohoo/meta.js";
+import fitdesk from "../content/other/fitdesk/meta.js";
 const projects = {
   "ai-chatbot": aiChatbot,
   princeboard: pboard,
   focusscroll: focusscroll,
   "princeboard-mobile": pboardapp,
+  fitdesk: fitdesk,
   weather: weather,
   "uber-clone-frontend": uberclone,
   "uber-clone-backend": uberbackend,
@@ -49,6 +51,7 @@ export const featuredProjects = [
   americabound,
   uberclone,
   pboard,
+  fitdesk,
 ];
 
 export const otherProjects = [

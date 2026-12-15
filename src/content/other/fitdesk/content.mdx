@@ -1,0 +1,305 @@
+# FitDesk
+
+**Personal Training Studio Management System**
+
+FitDesk is a full-stack application designed to simplify the daily operations of personal training studios. It brings client management, trainer administration, session scheduling, program enrollments, memberships, and financial tracking into one centralized platform.
+
+Built with Next.js, TypeScript, Supabase, and PostgreSQL, FitDesk combines a responsive administrative interface with a relational database designed to maintain data consistency and enforce business rules.
+
+---
+
+# Overview
+
+Personal training studios manage several interconnected operations, from maintaining client records and coordinating trainers to scheduling sessions and processing payments.
+
+Managing these activities through disconnected spreadsheets and manual processes can make it difficult to maintain accurate records and track studio operations.
+
+FitDesk addresses this by providing a centralized management platform backed by a structured relational database.
+
+The application allows administrators to manage studio operations through a unified dashboard while maintaining relationships between clients, trainers, services, sessions, memberships, programs, and financial records.
+
+---
+
+# Live Demo
+
+**Application:** https://fit-desk-demo.vercel.app/
+
+**Demo Access:** A demonstration account is required to access the application.
+
+DemoCredentials: email | nano@fitdesk.com | password | password
+
+# Features
+
+## Dashboard & Studio Analytics
+
+Provides an overview of studio operations through centralized dashboard metrics.
+
+- Total registered clients.
+- Active trainers.
+- Sessions scheduled for the current day.
+- Outstanding invoices.
+- Active memberships.
+- Revenue collected.
+- Upcoming training sessions.
+
+Dashboard statistics are retrieved from the underlying database.
+
+## Client Management
+
+Centralizes client records and their associated information.
+
+- Create, view, update, and delete client records.
+- Search and manage client information.
+- Maintain client contact information.
+- Connect clients to memberships, enrollments, sessions, and invoices.
+
+## Trainer Management
+
+Provides tools for managing studio trainers and their professional information.
+
+- Maintain trainer profiles.
+- Manage trainer specialities.
+- Track trainer availability.
+- Associate trainers with scheduled sessions.
+- Manage trainer information independently from client records.
+
+## Services & Programs
+
+Supports the management of training services and structured fitness programs.
+
+**Services:**
+
+- One-on-one training.
+- Group classes.
+- Fitness assessments.
+- Service pricing and duration.
+- Service capacity and availability.
+
+**Programs:**
+
+- Create and manage training programs.
+- Define program descriptions and durations.
+- Set program pricing.
+- Activate or deactivate programs.
+
+## Session Scheduling & Attendance
+
+Manages the studio's training schedule and client bookings.
+
+- Schedule sessions with trainers and services.
+- Assign clients to sessions.
+- Track booking and attendance statuses.
+- Update session information.
+- Enforce trainer scheduling restrictions.
+- Prevent overlapping scheduled sessions.
+- Enforce service capacity limits.
+
+## Enrollments & Memberships
+
+Tracks client participation in programs and membership subscriptions.
+
+**Enrollments:**
+
+- Associate clients with training programs.
+- Track enrollment and program dates.
+- Manage active, completed, and cancelled enrollments.
+
+**Memberships:**
+
+- Manage membership tiers.
+- Track membership start and end dates.
+- Support automatic renewal settings.
+- Track active, expired, and cancelled memberships.
+
+## Invoice & Payment Management
+
+Provides financial record management for studio operations.
+
+- Create and manage client invoices.
+- Add multiple line items to invoices.
+- Associate line items with services, programs, or sessions.
+- Record multiple payments against an invoice.
+- Track payment methods and statuses.
+- Monitor outstanding balances.
+
+Database triggers automatically recalculate invoice totals when line items change and update invoice statuses based on completed payments.
+
+---
+
+# Database Design
+
+FitDesk uses a relational PostgreSQL database designed around the relationships between the studio's operational and financial entities.
+
+The database contains 16 primary application tables:
+
+| Domain               | Tables                                                             |
+| -------------------- | ------------------------------------------------------------------ |
+| Authentication       | profiles                                                           |
+| Clients              | clients, client_phone_numbers                                      |
+| Trainers             | trainers, specialities, trainer_specialities, trainer_availability |
+| Studio Operations    | services, programs, sessions, session_clients                      |
+| Client Participation | enrollments, memberships                                           |
+| Financial Management | invoices, invoice_line_items, payments                             |
+
+## Relational Modeling
+
+The database uses primary keys, foreign keys, unique constraints, and check constraints to maintain data integrity.
+
+Junction tables represent many-to-many relationships, including:
+
+- `session_clients`: Connects clients with training sessions.
+- `trainer_specialities`: Connects trainers with their specialities.
+
+Foreign key relationships ensure that related records remain consistent and prevent invalid references.
+
+## Database Constraints
+
+Business rules are enforced at the database level rather than relying exclusively on frontend validation.
+
+Examples include:
+
+- Session end times must be later than start times.
+- Enrollment dates must satisfy valid date relationships.
+- Membership dates must be consistent.
+- Invoice quantities and prices must be nonnegative.
+- Scheduled sessions cannot overlap for the same trainer.
+- Session bookings cannot exceed service capacity.
+
+---
+
+# Database Features
+
+## Automated Database Triggers
+
+FitDesk uses PostgreSQL triggers to automate important operations.
+
+**Invoice total recalculation**
+
+Whenever invoice line items are inserted, updated, or deleted, a trigger recalculates the invoice total.
+
+**Payment status management**
+
+Payment-related triggers recalculate invoice payment status based on completed payment amounts.
+
+**Session capacity enforcement**
+
+Database logic prevents bookings from exceeding the capacity of the associated service.
+
+These mechanisms help keep important business rules consistent regardless of how records are modified.
+
+## Row-Level Security
+
+Row-Level Security (RLS) policies protect database records based on authenticated users and their roles.
+
+The application supports three main roles:
+
+- **Admin:** Manages studio operations.
+- **Trainer:** Accesses relevant trainer information and assigned sessions.
+- **Client:** Accesses their own records and associated information.
+
+Supabase Auth manages authentication, while PostgreSQL RLS policies control access to protected data.
+
+## Database Views
+
+FitDesk includes a database view called `v_session_details`.
+
+The view combines session records with associated service information, including:
+
+- Trainer and service references.
+- Service name and type.
+- Duration and pricing.
+- Session start and end times.
+- Session status and notes.
+
+This simplifies retrieval of related information for the application.
+
+---
+
+# SQL Query Development
+
+The project demonstrates several relational database querying techniques.
+
+- **Joins:** Retrieve related information across clients, trainers, services, and sessions.
+- **Outer Joins:** Include records even when optional related information is unavailable.
+- **GROUP BY and HAVING:** Aggregate data and filter groups based on calculated values.
+- **Subqueries:** Retrieve records based on conditions involving other queries.
+- **Set Operations:** Combine results from multiple queries.
+- **Views:** Simplify commonly used queries through reusable database views.
+
+These queries support operational reporting and demonstrate more advanced SQL capabilities beyond basic CRUD operations.
+
+---
+
+# System Architecture
+
+FitDesk uses a full-stack architecture with a Next.js frontend connected to Supabase services and a PostgreSQL database.
+
+```text
+              Studio Staff
+                   |
+                   v
+          Next.js Frontend
+           React + TypeScript
+                   |
+                   v
+              Supabase
+          +--------+--------+
+          |                 |
+          v                 v
+      Supabase Auth    Data Access
+                            |
+                            v
+                       PostgreSQL
+                            |
+            +---------------+---------------+
+            |               |               |
+            v               v               v
+       Relational       Constraints       Triggers
+        Tables          and RLS          and Views
+            |
+            v
+      Studio Operations
+```
+
+## Technology Stack
+
+| Layer            | Technologies                      |
+| ---------------- | --------------------------------- |
+| Frontend         | Next.js, React, TypeScript        |
+| Styling          | Tailwind CSS                      |
+| Backend Services | Supabase                          |
+| Database         | PostgreSQL                        |
+| Authentication   | Supabase Auth                     |
+| Authorization    | PostgreSQL Row-Level Security     |
+| Database Logic   | SQL, Constraints, Triggers, Views |
+| Deployment       | Vercel                            |
+
+---
+
+# Engineering Highlights
+
+- Designed and implemented a relational database containing 16 application tables.
+- Built a multi-page Next.js application connected to Supabase PostgreSQL.
+- Integrated frontend forms and management interfaces with database operations.
+- Implemented authentication and role-based data access using Supabase Auth and RLS.
+- Used database triggers to automate invoice calculations and payment status updates.
+- Enforced business rules using PostgreSQL constraints.
+- Developed SQL queries using joins, aggregation, subqueries, set operations, and views.
+- Deployed the application through Vercel.
+
+---
+
+# Future Improvements
+
+- Introduce a dedicated client portal for booking sessions and managing memberships.
+- Add recurring session scheduling and a calendar-based booking interface.
+- Expand financial management with refunds, discounts, and automated billing.
+- Implement audit logs to track important changes to studio records.
+- Introduce automated integration and database testing.
+- Improve deployment workflows for collaborative development.
+
+---
+
+# Project Links
+
+- [GitHub Repository](https://github.com/princekrazy/FitDesk-demo)
